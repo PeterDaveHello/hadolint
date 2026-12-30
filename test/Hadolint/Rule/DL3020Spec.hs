@@ -21,3 +21,13 @@ spec = do
     it "add for tgz with quotes" $ ruleCatchesNot "DL3020" "ADD \"file.tgz\" /usr/src/app/"
     it "add for url with quotes" $ ruleCatchesNot "DL3020" "ADD \"http://file.com\" /usr/src/app/"
     it "warn for zip with quotes" $ ruleCatches "DL3020" "ADD \"file.zip\" /usr/src/app/"
+    it "add from a Git repository" $ do
+      ruleCatchesNot "DL3020" "ADD git@github.com:moby/buildkit.git#v0.14.1:docs /buildkit-docs"
+      ruleCatchesNot "DL3020" "ADD \"build_user@git.example.com:team/project\" /src/"
+      ruleCatchesNot "DL3020" "ADD ssh://git@example.com:2222/team/project.git /src/"
+      ruleCatchesNot "DL3020" "ADD git://example.com/team/project.git /src/"
+    it "warn for local paths resembling Git sources" $ do
+      ruleCatches "DL3020" "ADD local.git /src/"
+      ruleCatches "DL3020" "ADD git@host /src/"
+      ruleCatches "DL3020" "ADD git@host/path:name /src/"
+      ruleCatches "DL3020" "ADD ./git@host:repo.git /src/"
